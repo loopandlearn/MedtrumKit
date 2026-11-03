@@ -404,7 +404,7 @@ public extension MedtrumPumpManager {
         let enactUnits = roundToSupportedBolusVolume(units: units)
         guard enactUnits > 0 else {
             log.error("Bolus of \(units)U is below the minimum bolus...")
-            completion(.configuration(nil))
+            completion(.deviceState(MedtrumConnectError.isBelowMinimumBolus))
             return
         }
 
