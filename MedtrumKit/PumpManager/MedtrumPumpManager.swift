@@ -401,8 +401,15 @@ public extension MedtrumPumpManager {
             return
         }
 
-        let duration = estimatedDuration(toBolus: units)
-        log.info("Enact bolus - \(units)U, \(duration)sec")
+        let enactUnits = roundToSupportedBolusVolume(units: units)
+        guard enactUnits > 0 else {
+            log.error("Bolus of \(units)U is below the minimum bolus...")
+            completion(.configuration(nil))
+            return
+        }
+
+        let duration = estimatedDuration(toBolus: enactUnits)
+        log.info("Enact bolus - \(enactUnits)U, \(duration)sec")
 
         ensureConnectedAndActive { error in
             if let error = error {
@@ -411,7 +418,7 @@ public extension MedtrumPumpManager {
                 return
             }
 
-            let writeResult = self.bluetooth.write(SetBolusPacket(bolusAmount: units))
+            let writeResult = self.bluetooth.write(SetBolusPacket(bolusAmount: enactUnits))
             if case let .failure(error) = writeResult {
                 self.log.error("Failed to write: \(error.localizedDescription)")
                 completion(.communication(error))
@@ -420,7 +427,7 @@ public extension MedtrumPumpManager {
 
             let doseEntry = UnfinalizedDose(
                 decisionId: decisionId,
-                units: units,
+                units: enactUnits,
                 duration: duration,
                 activationType: activationType,
                 insulinType: self.state.insulinType
@@ -503,7 +510,8 @@ public extension MedtrumPumpManager {
         automatic: Bool,
         completion: @escaping (LoopKit.PumpManagerError?) -> Void
     ) {
-        log.info("Setting temp basal at \(unitsPerHour)U/hr for \(duration)s")
+        let rate = roundToSupportedBasalRate(unitsPerHour: unitsPerHour)
+        log.info("Setting temp basal at \(rate)U/hr for \(duration)s")
 
         guard state.bolusState == .noBolus else {
             log.error("Pump is in bolus state...")
@@ -540,7 +548,7 @@ public extension MedtrumPumpManager {
                 return
             }
 
-            let packet = SetTempBasalPacket(rate: unitsPerHour, duration: duration)
+            let packet = SetTempBasalPacket(rate: rate, duration: duration)
             let tempBasalResult = self.bluetooth.write(packet)
 
             if case let .failure(error) = tempBasalResult {
@@ -557,7 +565,7 @@ public extension MedtrumPumpManager {
 
             let tempBasalDose = UnfinalizedDose(
                 decisionId: decisionId,
-                tempRate: unitsPerHour,
+                tempRate: rate,
                 duration: duration,
                 insulinType: self.state.insulinType,
                 automatic: automatic
