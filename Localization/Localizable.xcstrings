@@ -3562,7 +3562,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivace nové záplaty"
+            "value" : "Aktivovat nový patch"
           }
         },
         "da" : {
@@ -3724,7 +3724,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activate patch"
+            "value" : "Aktivovat patch"
           }
         },
         "da" : {
@@ -3886,7 +3886,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activate patch"
+            "value" : "Aktivovat patch"
           }
         },
         "da" : {
@@ -4048,7 +4048,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch activated at"
+            "value" : "Aktivace"
           }
         },
         "da" : {
@@ -4375,7 +4375,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Age:"
+            "value" : "Stáří:"
           }
         },
         "da" : {
@@ -4537,7 +4537,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alarm setting"
+            "value" : "Nastavení alarmu"
           }
         },
         "da" : {
@@ -4699,7 +4699,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alarm setting"
+            "value" : "Nastavení alarmu"
           }
         },
         "da" : {
@@ -5347,7 +5347,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upozornění: Hodinový maximální inzulín"
+            "value" : "Upozornění: Maximální hodinová dávka inzulínu"
           }
         },
         "da" : {
@@ -5509,7 +5509,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upozornění: Uzávěr"
+            "value" : "Upozornění: Okluze"
           }
         },
         "da" : {
@@ -5671,7 +5671,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upozornění: Chyba v opravě"
+            "value" : "Upozornění: Porucha patche"
           }
         },
         "da" : {
@@ -5836,7 +5836,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upozornění: Nádrž je prázdná"
+            "value" : "Upozornění: Prázdná nádržka"
           }
         },
         "da" : {
@@ -6007,7 +6007,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Are you sure you want to stop using Medtrum TouchCare Nano 200u/300u?"
+            "value" : "Opravdu chcete přestat používat Medtrum TouchCare Nano 200u/300u?"
           }
         },
         "da" : {
@@ -6169,7 +6169,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Are you sure?"
+            "value" : "Opravdu chcete pokračovat?"
           }
         },
         "da" : {
@@ -6340,7 +6340,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attach the pump to the body."
+            "value" : "Připevněte pumpu na tělo."
           }
         },
         "da" : {
@@ -6502,7 +6502,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authenticate & deactivate patch"
+            "value" : "Ověřit a deaktivovat patch"
           }
         },
         "da" : {
@@ -6988,7 +6988,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Battery"
+            "value" : "Baterie"
           }
         },
         "da" : {
@@ -7312,7 +7312,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prázdná baterie"
+            "value" : "Vybitá baterie"
           }
         },
         "da" : {
@@ -7474,7 +7474,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beep-only"
+            "value" : "Pouze zvuk"
           }
         },
         "da" : {
@@ -7969,7 +7969,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Problém s bolusem. Patch již bolusuje"
+            "value" : "Problém s bolusem. Patch již podává bolus"
           }
         },
         "da" : {
@@ -8131,7 +8131,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Problém s bolusem. Záplata je pozastavena. Obnovte dodávku"
+            "value" : "Problém s bolusem. Patch je pozastaven. Obnovte podávání inzulínu"
           }
         },
         "da" : {
@@ -8299,7 +8299,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancel"
+            "value" : "Zrušit"
           }
         },
         "da" : {
@@ -8785,7 +8785,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Změňte svou záplatu. Podávání inzulínu se zastaví za %@ nebo až nezbude žádný další inzulín."
+            "value" : "Vyměňte patch nyní. Podávání inzulínu se zastaví za %@ nebo při vyčerpání inzulínu."
           }
         },
         "da" : {
@@ -8947,7 +8947,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Změňte svou záplatu. Podávání inzulínu se zastaví za %@ nebo až nezbude žádný další inzulín."
+            "value" : "Vyměňte patch nyní. Podávání inzulínu se zastaví za %@ nebo až dojde inzulín."
           }
         },
         "da" : {
@@ -9109,7 +9109,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zkontrolováno v"
+            "value" : "Poslední kontrola"
           }
         },
         "da" : {
@@ -9434,7 +9434,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configuration"
+            "value" : "Nastavení"
           }
         },
         "da" : {
@@ -9596,7 +9596,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm"
+            "value" : "Potvrdit"
           }
         },
         "da" : {
@@ -9764,7 +9764,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect your pump base to the patch."
+            "value" : "Připojte základnu pumpy k patchi."
           }
         },
         "da" : {
@@ -9926,7 +9926,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connected"
+            "value" : "Připojeno"
           }
         },
         "da" : {
@@ -10086,7 +10086,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Připojení k základně čerpadla..."
+            "value" : "Připojování k základně pumpy…"
           }
         },
         "da" : {
@@ -10248,7 +10248,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue"
+            "value" : "Pokračovat"
           }
         },
         "da" : {
@@ -10410,7 +10410,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Currently, you are NOT using a heartbeat mode. A heartbeat is needed to keep %%1$@ running in the background. It is recommended to keep enable this feature"
+            "value" : "Režim pravidelného signálu (heartbeat) není zapnutý. Tento signál je potřeba, aby aplikace %1$@ mohla běžet na pozadí. Doporučujeme tuto funkci ponechat zapnutou."
           }
         },
         "da" : {
@@ -10572,7 +10572,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Currently, you are using a heartbeat mode. This is needed to keep %%1$@ running in the background. This might be interesting if your CGM already provides a heartbeat. It is recommended to keep this feature enabled"
+            "value" : "Režim pravidelného signálu (heartbeat) je zapnutý. Pomáhá aplikaci %1$@ běžet na pozadí. Může být užitečný, pokud podobný signál poskytuje také CGM. Doporučujeme tuto funkci ponechat zapnutou."
           }
         },
         "da" : {
@@ -10734,7 +10734,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "day"
+            "value" : "den"
           }
         },
         "da" : {
@@ -10896,7 +10896,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "days"
+            "value" : "dny"
           }
         },
         "da" : {
@@ -11058,7 +11058,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deactivate patch"
+            "value" : "Deaktivovat patch"
           }
         },
         "da" : {
@@ -11220,7 +11220,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deactivate Patch"
+            "value" : "Deaktivovat patch"
           }
         },
         "da" : {
@@ -11382,7 +11382,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deactivated at"
+            "value" : "Deaktivováno dne"
           }
         },
         "da" : {
@@ -11709,7 +11709,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete pump"
+            "value" : "Odstranit pumpu"
           }
         },
         "da" : {
@@ -11871,7 +11871,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Pump"
+            "value" : "Odstranit pumpu"
           }
         },
         "da" : {
@@ -12033,7 +12033,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disabled"
+            "value" : "Vypnuto"
           }
         },
         "da" : {
@@ -12198,7 +12198,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disconnect"
+            "value" : "Odpojit"
           }
         },
         "da" : {
@@ -12360,7 +12360,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disconnected"
+            "value" : "Odpojeno"
           }
         },
         "da" : {
@@ -12522,7 +12522,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do not attach the patch to the body yet"
+            "value" : "Patch zatím nepřipevňujte na tělo."
           }
         },
         "da" : {
@@ -12690,7 +12690,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Done"
+            "value" : "Hotovo"
           }
         },
         "da" : {
@@ -12852,7 +12852,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vysunutá stránka"
+            "value" : "Vysunuto"
           }
         },
         "da" : {
@@ -13176,7 +13176,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapnout tiché tóny"
+            "value" : "Zapnout tiché zvukové signály"
           }
         },
         "da" : {
@@ -13338,7 +13338,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch expires at"
+            "value" : "Platnost do"
           }
         },
         "da" : {
@@ -13500,7 +13500,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vypršela platnost"
+            "value" : "Platnost vypršela"
           }
         },
         "da" : {
@@ -13662,7 +13662,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyprší v:"
+            "value" : "Vyprší za:"
           }
         },
         "da" : {
@@ -13824,7 +13824,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Platnost prodloužené záplaty vypršela. Pouze bazální."
+            "value" : "Prodloužená doba použití patche vypršela. Pouze bazální inzulín."
           }
         },
         "da" : {
@@ -13986,7 +13986,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nepodařilo se připojit k opravě"
+            "value" : "Nepodařilo se připojit k patchi"
           }
         },
         "da" : {
@@ -14148,7 +14148,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nepodařilo se připojit k opravě -> bylo dosaženo časového limitu"
+            "value" : "Nepodařilo se připojit k patchi – vypršel časový limit"
           }
         },
         "da" : {
@@ -14478,7 +14478,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fill the patch with insulin. NOTE: A minimum of 70U is required for activation."
+            "value" : "Naplňte patch inzulínem. POZNÁMKA: Pro aktivaci je potřeba minimálně 70 U."
           }
         },
         "da" : {
@@ -14640,7 +14640,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fill the syringe with insulin"
+            "value" : "Naplňte stříkačku inzulínem."
           }
         },
         "da" : {
@@ -14805,7 +14805,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyplněno"
+            "value" : "Naplněno"
           }
         },
         "da" : {
@@ -14973,7 +14973,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Force remove"
+            "value" : "Vynutit odebrání"
           }
         },
         "da" : {
@@ -15138,7 +15138,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go back to priming"
+            "value" : "Zpět k plnění"
           }
         },
         "da" : {
@@ -15300,7 +15300,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go back to pump base"
+            "value" : "Zpět k základně pumpy"
           }
         },
         "da" : {
@@ -15624,7 +15624,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hour"
+            "value" : "hodina"
           }
         },
         "da" : {
@@ -15786,7 +15786,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hours"
+            "value" : "hodin"
           }
         },
         "da" : {
@@ -15948,7 +15948,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak dlouho si přejete maximálně pozastavit opravu? Po uplynutí této doby se automaticky obnoví."
+            "value" : "Na jak dlouho chcete patch pozastavit? Po uplynutí této doby se podávání automaticky obnoví."
           }
         },
         "da" : {
@@ -16119,7 +16119,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nečinnost"
+            "value" : "Nečinný"
           }
         },
         "da" : {
@@ -16284,7 +16284,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Information"
+            "value" : "Informace"
           }
         },
         "da" : {
@@ -16458,7 +16458,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insulin\nSuspended"
+            "value" : "Podávání inzulínu pozastaveno"
           }
         },
         "da" : {
@@ -16620,7 +16620,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insulin Delivery"
+            "value" : "Podávání inzulínu"
           }
         },
         "da" : {
@@ -16782,7 +16782,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insulin has been suspended!"
+            "value" : "Podávání inzulínu bylo pozastaveno!"
           }
         },
         "da" : {
@@ -16944,7 +16944,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insulin Remaining"
+            "value" : "Zbývající inzulín"
           }
         },
         "da" : {
@@ -17268,7 +17268,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insulin Type"
+            "value" : "Typ inzulínu"
           }
         },
         "da" : {
@@ -17754,7 +17754,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is recommended to deactivate first"
+            "value" : "Doporučujeme patch nejprve deaktivovat."
           }
         },
         "da" : {
@@ -17916,7 +17916,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last sync"
+            "value" : "Poslední synchronizace"
           }
         },
         "da" : {
@@ -18078,7 +18078,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last sync"
+            "value" : "Poslední synchronizace"
           }
         },
         "da" : {
@@ -18240,7 +18240,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light and beep"
+            "value" : "Světlo a zvuk"
           }
         },
         "da" : {
@@ -18402,7 +18402,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light and vibrate"
+            "value" : "Světlo a vibrace"
           }
         },
         "da" : {
@@ -18564,7 +18564,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light-only"
+            "value" : "Světlo"
           }
         },
         "da" : {
@@ -18726,7 +18726,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Light, vibrate and, beep"
+            "value" : "Světlo, vibrace a zvuk"
           }
         },
         "da" : {
@@ -18888,7 +18888,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nakládání"
+            "value" : "Načítání"
           }
         },
         "da" : {
@@ -19050,7 +19050,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Make sure the Serial Number is correct before connecting it to the patch."
+            "value" : "Před připojením k patchi zkontrolujte, zda je sériové číslo správné."
           }
         },
         "da" : {
@@ -19210,7 +19210,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruční nastavení bazální dávky"
+            "value" : "Ruční nastavení dočasného bazálu"
           }
         },
         "da" : {
@@ -19534,7 +19534,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Max daily insulin"
+            "value" : "Denní limit inzulínu"
           }
         },
         "da" : {
@@ -19696,7 +19696,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Max hourly insulin"
+            "value" : "Hodinový limit inzulínu"
           }
         },
         "da" : {
@@ -19858,7 +19858,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "minute"
+            "value" : "minuta"
           }
         },
         "da" : {
@@ -20020,7 +20020,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "minutes"
+            "value" : "minut"
           }
         },
         "da" : {
@@ -20185,7 +20185,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No active patch"
+            "value" : "Žádný aktivní patch"
           }
         },
         "da" : {
@@ -20669,7 +20669,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chybí připojení k základně čerpadla"
+            "value" : "Základna pumpy není připojena"
           }
         },
         "da" : {
@@ -20831,7 +20831,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Žádná dodávka"
+            "value" : "Bez podávání inzulínu"
           }
         },
         "da" : {
@@ -21155,7 +21155,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Žádná náplast"
+            "value" : "Žádný patch"
           }
         },
         "da" : {
@@ -21317,7 +21317,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No, Keep as is"
+            "value" : "Ne, ponechat beze změny"
           }
         },
         "da" : {
@@ -21641,7 +21641,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Žádné"
+            "value" : "Žádný"
           }
         },
         "da" : {
@@ -21806,7 +21806,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notification for expirate patch"
+            "value" : "Upozornění na vypršení platnosti patche"
           }
         },
         "da" : {
@@ -21968,7 +21968,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upozornění na nízkou nádrž"
+            "value" : "Upozornění na nízký stav inzulínu v nádržce"
           }
         },
         "da" : {
@@ -22461,7 +22461,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch activation"
+            "value" : "Aktivace patche"
           }
         },
         "da" : {
@@ -22623,7 +22623,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch activation"
+            "value" : "Aktivace patche"
           }
         },
         "da" : {
@@ -22785,7 +22785,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podrobnosti o záplatě"
+            "value" : "Podrobnosti o patchi"
           }
         },
         "da" : {
@@ -22947,7 +22947,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chyba záplaty"
+            "value" : "Chyba patche"
           }
         },
         "da" : {
@@ -23109,7 +23109,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch expired"
+            "value" : "Platnost patche vypršela"
           }
         },
         "da" : {
@@ -23271,7 +23271,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Platnost záplaty vypršela. Pouze bazální."
+            "value" : "Platnost patche vypršela. Pouze bazální inzulín."
           }
         },
         "da" : {
@@ -23431,7 +23431,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chyba záplaty: %@"
+            "value" : "Porucha patche: %@"
           }
         },
         "da" : {
@@ -23593,7 +23593,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch ID"
+            "value" : "ID patche"
           }
         },
         "da" : {
@@ -23753,7 +23753,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Záplata je vyplněná a připravená"
+            "value" : "Patch je naplněný a připravený"
           }
         },
         "da" : {
@@ -23913,7 +23913,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Místo ještě není obsazeno"
+            "value" : "Patch ještě není naplněný"
           }
         },
         "da" : {
@@ -24075,7 +24075,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Záplata je pozastavena. Limit %lld U překročen. Pokud limit zvýšíte, můžete nyní výstrahu vymazat. Pokud počkáte, oprava se obnoví, až uplyne dostatečně dlouhá doba."
+            "value" : "Podávání inzulínu je pozastaveno. Byl překročen limit %lld U. Pokud limit zvýšíte, můžete upozornění zrušit. Pokud počkáte, podávání se obnoví po uplynutí potřebné doby."
           }
         },
         "da" : {
@@ -24237,7 +24237,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch lifetime"
+            "value" : "Životnost patche"
           }
         },
         "da" : {
@@ -24399,7 +24399,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch lifetime"
+            "value" : "Životnost patche"
           }
         },
         "da" : {
@@ -24561,7 +24561,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch priming"
+            "value" : "Plnění patche"
           }
         },
         "da" : {
@@ -24723,7 +24723,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch priming"
+            "value" : "Plnění patche"
           }
         },
         "da" : {
@@ -24885,7 +24885,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nahrazení záplaty"
+            "value" : "Výměna patche"
           }
         },
         "da" : {
@@ -25047,7 +25047,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch settings"
+            "value" : "Nastavení patche"
           }
         },
         "da" : {
@@ -25209,7 +25209,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch settings"
+            "value" : "Nastavení patche"
           }
         },
         "da" : {
@@ -25371,7 +25371,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch state"
+            "value" : "Stav patche"
           }
         },
         "da" : {
@@ -25533,7 +25533,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patch state"
+            "value" : "Stav patche"
           }
         },
         "da" : {
@@ -25695,7 +25695,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čas patch"
+            "value" : "Čas patche"
           }
         },
         "da" : {
@@ -25857,7 +25857,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čas patch"
+            "value" : "Čas patche"
           }
         },
         "da" : {
@@ -26019,7 +26019,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pauza"
+            "value" : "Pozastaveno"
           }
         },
         "da" : {
@@ -26187,7 +26187,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place the syringe in the patch and pull out 1 to 2 dashes of air."
+            "value" : "Vložte stříkačku do patche a vytáhněte 1 až 2 dílky vzduchu."
           }
         },
         "da" : {
@@ -26355,7 +26355,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press the needle button and start the priming process."
+            "value" : "Stiskněte tlačítko jehly a spusťte plnění."
           }
         },
         "da" : {
@@ -26517,7 +26517,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press the needle button to insert the needle. Click on \"Activate\" to complete the activation process."
+            "value" : "Stisknutím tlačítka jehly zaveďte jehlu. Klepnutím na „Aktivovat“ dokončete aktivaci."
           }
         },
         "da" : {
@@ -26682,7 +26682,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Previous Patch Details"
+            "value" : "Podrobnosti předchozího patche"
           }
         },
         "da" : {
@@ -26847,7 +26847,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primed"
+            "value" : "Připraveno"
           }
         },
         "da" : {
@@ -27009,7 +27009,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Základní náplň"
+            "value" : "Plnění"
           }
         },
         "da" : {
@@ -27169,7 +27169,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Není možné spustit přípravu"
+            "value" : "Plnění se nepodařilo spustit"
           }
         },
         "da" : {
@@ -27335,7 +27335,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Připravuji..."
+            "value" : "Probíhá plnění…"
           }
         },
         "da" : {
@@ -27497,7 +27497,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Firmware základny čerpadla"
+            "value" : "Firmware základny pumpy"
           }
         },
         "da" : {
@@ -27659,7 +27659,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pump base model"
+            "value" : "Model základny pumpy"
           }
         },
         "da" : {
@@ -27821,7 +27821,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pump base settings"
+            "value" : "Nastavení základny pumpy"
           }
         },
         "da" : {
@@ -27983,7 +27983,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pump base SN"
+            "value" : "Sériové číslo základny pumpy"
           }
         },
         "da" : {
@@ -28146,7 +28146,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sazba"
+            "value" : "Rychlost"
           }
         },
         "da" : {
@@ -28308,7 +28308,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconnect"
+            "value" : "Znovu připojit"
           }
         },
         "da" : {
@@ -28470,7 +28470,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconnecting..."
+            "value" : "Opětovné připojování…"
           }
         },
         "da" : {
@@ -28638,7 +28638,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove Pump"
+            "value" : "Odstranit pumpu"
           }
         },
         "da" : {
@@ -28803,7 +28803,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove the safety cover from the patch."
+            "value" : "Sejměte bezpečnostní kryt z patche."
           }
         },
         "da" : {
@@ -28965,7 +28965,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace your patch now!"
+            "value" : "Vyměňte patch nyní!"
           }
         },
         "da" : {
@@ -29127,7 +29127,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nádrž je prázdná"
+            "value" : "Nádržka je prázdná"
           }
         },
         "da" : {
@@ -29289,7 +29289,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nádrž je prázdná"
+            "value" : "Nádržka je prázdná"
           }
         },
         "da" : {
@@ -29451,7 +29451,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nízká hladina v nádrži (%lld U)"
+            "value" : "Nízký stav inzulínu v nádržce (%lld U)"
           }
         },
         "da" : {
@@ -29611,7 +29611,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nádrž: %@ U"
+            "value" : "Nádržka: %@ U"
           }
         },
         "da" : {
@@ -29773,7 +29773,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Životopis"
+            "value" : "Obnovit"
           }
         },
         "da" : {
@@ -29935,7 +29935,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doručení životopisu"
+            "value" : "Obnovit podávání inzulínu"
           }
         },
         "da" : {
@@ -30097,7 +30097,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doručení životopisu"
+            "value" : "Obnovit podávání inzulínu"
           }
         },
         "da" : {
@@ -30584,7 +30584,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save and continue"
+            "value" : "Uložit a pokračovat"
           }
         },
         "da" : {
@@ -30749,7 +30749,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scheduled Basal"
+            "value" : "Naplánovaný bazál"
           }
         },
         "da" : {
@@ -30911,7 +30911,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select insulin type"
+            "value" : "Vyberte typ inzulínu"
           }
         },
         "da" : {
@@ -31073,7 +31073,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select the type of insulin that you will be using"
+            "value" : "Vyberte typ inzulínu, který budete používat"
           }
         },
         "da" : {
@@ -31235,7 +31235,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serial number"
+            "value" : "Sériové číslo"
           }
         },
         "da" : {
@@ -31559,7 +31559,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share Medtrum patch logs"
+            "value" : "Sdílet protokoly patche Medtrum"
           }
         },
         "da" : {
@@ -31883,7 +31883,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silence"
+            "value" : "Ztišit"
           }
         },
         "da" : {
@@ -32048,7 +32048,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start priming"
+            "value" : "Spustit plnění"
           }
         },
         "da" : {
@@ -32210,7 +32210,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Status"
+            "value" : "Stav"
           }
         },
         "da" : {
@@ -32699,7 +32699,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozastavení dodávky"
+            "value" : "Pozastavit podávání inzulínu"
           }
         },
         "da" : {
@@ -33023,7 +33023,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozastavení opravy"
+            "value" : "Pozastavit patch"
           }
         },
         "da" : {
@@ -33347,7 +33347,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozastaveno - Auto"
+            "value" : "Pozastaveno - Automaticky"
           }
         },
         "da" : {
@@ -33671,7 +33671,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozastaveno - Hodinová maxima"
+            "value" : "Pozastaveno - hodinové maximum"
           }
         },
         "da" : {
@@ -33833,7 +33833,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozastaveno - nízká hodnota BG"
+            "value" : "Pozastaveno - nízká glykémie"
           }
         },
         "da" : {
@@ -33995,7 +33995,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronizovat data záplaty"
+            "value" : "Synchronizovat data patche"
           }
         },
         "da" : {
@@ -34157,7 +34157,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp Basal"
+            "value" : "Dočasný bazál"
           }
         },
         "da" : {
@@ -34319,7 +34319,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Náplast je určena k použití pouze po dobu 3 dnů a 8 hodin. Překročení této doby může způsobit nespolehlivost náplasti. To se NEDOPORUČUJE. Zvažte použití normální životnosti."
+            "value" : "Patch je určen k používání pouze po dobu 3 dnů a 8 hodin. Překročení této doby může způsobit nespolehlivou funkci patche a NEDOPORUČUJE se. Zvažte použití standardní doby životnosti. Upozorňujeme, že nový firmware nejnovější generace základen pumpy může po 5 dnech (120 hodinách) zablokovat podávání bolusů."
           }
         },
         "da" : {
@@ -34646,7 +34646,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čas na pumpě se liší od aktuálního času. Čas pumpy řídí nastavení plánované terapie. Přejděte na řádek času pumpy a zkontrolujte časový rozdíl a nakonfigurujte svou pumpu."
+            "value" : "Čas na pumpě se liší od aktuálního času. Čas pumpy řídí nastavení plánované terapie. Přejděte na řádek času pumpy a zkontrolujte časový rozdíl a nastavte svou pumpu."
           }
         },
         "da" : {
@@ -34970,7 +34970,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toggle heartbeat mode"
+            "value" : "Přepnout režim heartbeat"
           }
         },
         "da" : {
@@ -35783,7 +35783,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use normal lifetime (3d 8h)"
+            "value" : "Použít standardní životnost (3 dny 8 hodin)"
           }
         },
         "da" : {
@@ -35945,7 +35945,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibrate and beep"
+            "value" : "Vibrace a zvuk"
           }
         },
         "da" : {
@@ -36107,7 +36107,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibrate-only"
+            "value" : "Vibrace"
           }
         },
         "da" : {
@@ -36275,7 +36275,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome"
+            "value" : "Vítejte"
           }
         },
         "da" : {
@@ -36437,7 +36437,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When clicking on the button, you will get a Biometrics prompt. Once completed, the patch will be deactivated and you will be prompted to pair a new patch."
+            "value" : "Po klepnutí na tlačítko budete vyzváni k biometrickému ověření. Po úspěšném ověření bude patch deaktivován a budete vyzváni ke spárování nového patche."
           }
         },
         "da" : {
@@ -36602,7 +36602,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yes, Disable heartbeat mode"
+            "value" : "Ano, vypnout režim heartbeat"
           }
         },
         "da" : {
@@ -36764,7 +36764,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yes, Enable heartbeat mode"
+            "value" : "Ano, zapnout režim heartbeat"
           }
         },
         "da" : {
@@ -37088,7 +37088,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will start by setting up your insulin type & basic patch settings before activating your patch."
+            "value" : "Začněte nastavením typu inzulínu a základního nastavení patche před jeho aktivací."
           }
         },
         "da" : {
@@ -37250,7 +37250,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch has %lld hours left"
+            "value" : "Do konce platnosti patche zbývá %lld hodin."
           }
         },
         "da" : {
@@ -37412,7 +37412,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch has detected an occlussion!"
+            "value" : "Patch zjistil okluzi!"
           }
         },
         "da" : {
@@ -37574,7 +37574,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch has reached its daily maximum!"
+            "value" : "Patch dosáhl denního maxima!"
           }
         },
         "da" : {
@@ -37736,7 +37736,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch has reached its hourly maximum!"
+            "value" : "Patch dosáhl hodinového maxima!"
           }
         },
         "da" : {
@@ -37898,7 +37898,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch is in Fault state!"
+            "value" : "Patch je v poruchovém stavu!"
           }
         },
         "da" : {
@@ -38060,7 +38060,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch is out of insulin!"
+            "value" : "V patchi došel inzulín!"
           }
         },
         "da" : {
@@ -38222,7 +38222,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch is running out of insulin!"
+            "value" : "V patchi dochází inzulín!"
           }
         },
         "da" : {
@@ -38384,7 +38384,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your patch will expire soon!"
+            "value" : "Platnost patche brzy vyprší!"
           }
         },
         "da" : {
