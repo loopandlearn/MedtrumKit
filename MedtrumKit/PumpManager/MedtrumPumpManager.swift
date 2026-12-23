@@ -115,15 +115,6 @@ public class MedtrumPumpManager: DeviceManager {
         MedtrumPumpManager.onboardingSupportedBolusVolumes
     }
 
-    public var delegateQueue: DispatchQueue! {
-        get {
-            pumpDelegate.queue
-        }
-        set {
-            pumpDelegate.queue = newValue
-        }
-    }
-
     public func roundToSupportedBolusVolume(units: Double) -> Double {
         // We do support rounding down to 0.00u
         supportedBolusVolumes.last(where: { $0 <= units }) ?? 0
@@ -222,7 +213,7 @@ public class MedtrumPumpManager: DeviceManager {
                 return
             }
 
-            delegate.pumpManagerBLEHeartbeatDidFire(self)
+            await delegate.pumpManagerBLEHeartbeatDidFire(self)
         }
     }
 
@@ -263,7 +254,8 @@ public extension MedtrumPumpManager {
             pumpBatteryChargeRemaining: nil, // Patch pumps do not need to report back battery status
             basalDeliveryState: state.basalDeliveryState,
             bolusState: state.bolusDeliveryState,
-            insulinType: state.insulinType
+            insulinType: state.insulinType,
+            reservoirLevel: state.patchId.isEmpty ? nil : .measured(units: state.pumpState == .reservoirEmpty ? 0 : state.reservoir)
         )
     }
 
@@ -298,7 +290,7 @@ public extension MedtrumPumpManager {
                     self.state.initialReservoir = self.state.reservoir
                 }
 
-                delegate?.pumpManager(self, didReadReservoirValue: self.state.reservoir, at: Date.now) { _ in }
+                _ = try? await delegate?.pumpManager(self, didReadReservoirValue: self.state.reservoir, at: Date.now)
 
                 self.state.lastSync = Date.now
                 self.notifyStateDidChange()
@@ -372,7 +364,7 @@ public extension MedtrumPumpManager {
     }
 
     func enactBolus(
-        decisionId: UUID?,
+        doseId: UUID,
         units: Double,
         activationType: LoopKit.BolusActivationType,
         completion: @escaping (LoopKit.PumpManagerError?) -> Void
@@ -426,7 +418,7 @@ public extension MedtrumPumpManager {
             }
 
             let doseEntry = UnfinalizedDose(
-                decisionId: decisionId,
+                doseId: doseId,
                 units: enactUnits,
                 duration: duration,
                 activationType: activationType,
@@ -495,16 +487,16 @@ public extension MedtrumPumpManager {
     }
 
     func enactTempBasal(
-        decisionId: UUID?,
+        doseId: UUID,
         unitsPerHour: Double,
         for duration: TimeInterval,
         completion: @escaping (LoopKit.PumpManagerError?) -> Void
     ) {
-        enactTempBasal(decisionId: decisionId, unitsPerHour: unitsPerHour, duration: duration, automatic: true, completion: completion)
+        enactTempBasal(doseId: doseId, unitsPerHour: unitsPerHour, duration: duration, automatic: true, completion: completion)
     }
 
     func enactTempBasal(
-        decisionId: UUID?,
+        doseId: UUID?,
         unitsPerHour: Double,
         duration: TimeInterval,
         automatic: Bool,
@@ -564,7 +556,7 @@ public extension MedtrumPumpManager {
             self.log.info("Set temp basal!")
 
             let tempBasalDose = UnfinalizedDose(
-                decisionId: decisionId,
+                doseId: doseId,
                 tempRate: rate,
                 duration: duration,
                 insulinType: self.state.insulinType,
@@ -1118,7 +1110,7 @@ public extension MedtrumPumpManager {
             let oldStatus = self.status(self.oldState)
 
             self.pumpDelegate.notify { delegate in
-                delegate?.pumpManagerDidUpdateState(self)
+                await delegate?.pumpManagerDidUpdateState(self)
                 delegate?.pumpManager(self, didUpdate: status, oldStatus: oldStatus)
             }
 
@@ -1132,29 +1124,18 @@ public extension MedtrumPumpManager {
 
     internal func emitAlert(alertType: MedtrumAlert) {
         pumpDelegate.notify { delegate in
-            // PumpManagerDelegate.issueAlert is async. Both calls stay inside one
-            // Task so the alert is still issued before the pump event, as it was
-            // when the delegate API was synchronous -- wrapping only the alert
-            // would let the two race. The pump event hops back onto the delegate queue.
-            Task {
-                await delegate?.issueAlert(alertType.alert)
+            await delegate?.issueAlert(alertType.alert)
 
-                guard let pumpEvent = NewPumpEvent.alert(type: alertType) else {
-                    return
-                }
-
-                self.pumpDelegate.notify { delegate in
-                    delegate?.pumpManager(
+            if let pumpEvent = NewPumpEvent.alert(type: alertType) {
+                do {
+                    try await delegate?.pumpManager(
                         self,
                         hasNewPumpEvents: [pumpEvent],
                         lastReconciliation: self.state.lastSync,
-                        replacePendingEvents: false,
-                        completion: { error in
-                            if let error = error {
-                                self.handlePumpDelegateError(method: "hasNewPumpEvents", error)
-                            }
-                        }
+                        replacePendingEvents: false
                     )
+                } catch {
+                    self.handlePumpDelegateError(method: "hasNewPumpEvents", error)
                 }
             }
         }
@@ -1165,9 +1146,7 @@ public extension MedtrumPumpManager {
     private func retractExpiryAlert() {
         let identifier = MedtrumAlert.patchExpiredNotification(after: 0).alert.identifier
         pumpDelegate.notify { delegate in
-            Task {
-                await delegate?.retractAlert(identifier: identifier)
-            }
+            await delegate?.retractAlert(identifier: identifier)
         }
     }
 
@@ -1195,17 +1174,14 @@ public extension MedtrumPumpManager {
                 return
             }
 
-            delegate.pumpManager(
-                self,
-                didReadReservoirValue: self.state.reservoir.rounded(toPlaces: 1),
-                at: self.state.lastSync
-            ) { result in
-                switch result {
-                case let .failure(error):
-                    self.handlePumpDelegateError(method: "didReadReservoirValue", error)
-                case .success:
-                    break
-                }
+            do {
+                _ = try await delegate.pumpManager(
+                    self,
+                    didReadReservoirValue: self.state.reservoir.rounded(toPlaces: 1),
+                    at: self.state.lastSync
+                )
+            } catch {
+                self.handlePumpDelegateError(method: "didReadReservoirValue", error)
             }
         }
 
@@ -1237,7 +1213,7 @@ public extension MedtrumPumpManager {
                 return
             }
 
-            delegate.pumpManager(self, didError: .uncertainDelivery)
+            await delegate.pumpManager(self, didError: .uncertainDelivery)
         }
 
         emitPumpEvents(events)
@@ -1261,7 +1237,7 @@ public extension MedtrumPumpManager {
                 return
             }
 
-            delegate.pumpManager(self, didError: .uncertainDelivery)
+            await delegate.pumpManager(self, didError: .uncertainDelivery)
         }
 
         return [NewPumpEvent.bolus(dose: dose)]
@@ -1321,17 +1297,14 @@ public extension MedtrumPumpManager {
 
     func emitReservoirLevel() {
         pumpDelegate.notify { delegate in
-            delegate?.pumpManager(
-                self,
-                didReadReservoirValue: self.state.reservoir.rounded(toPlaces: 1),
-                at: Date.now
-            ) { result in
-                switch result {
-                case let .failure(error):
-                    self.handlePumpDelegateError(method: "didReadReservoirValue", error)
-                case .success:
-                    break
-                }
+            do {
+                _ = try await delegate?.pumpManager(
+                    self,
+                    didReadReservoirValue: self.state.reservoir.rounded(toPlaces: 1),
+                    at: Date.now
+                )
+            } catch {
+                self.handlePumpDelegateError(method: "didReadReservoirValue", error)
             }
         }
     }
@@ -1358,15 +1331,15 @@ public extension MedtrumPumpManager {
                 return
             }
 
-            delegate.pumpManager(
-                self,
-                hasNewPumpEvents: events,
-                lastReconciliation: self.state.lastSync,
-                replacePendingEvents: replacePendingEvents
-            ) { error in
-                if let error = error {
-                    self.handlePumpDelegateError(method: "hasNewPumpEvents", error)
-                }
+            do {
+                try await delegate.pumpManager(
+                    self,
+                    hasNewPumpEvents: events,
+                    lastReconciliation: self.state.lastSync,
+                    replacePendingEvents: replacePendingEvents
+                )
+            } catch {
+                self.handlePumpDelegateError(method: "hasNewPumpEvents", error)
             }
         }
     }

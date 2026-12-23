@@ -528,6 +528,7 @@ extension BluetoothManager {
 
         guard central.state == .poweredOn else {
             teardownForUnusableRadio()
+
             // CBPeripheral is invalid after a reset or when Bluetooth is unusable, need to retrieve it again
             if [.resetting, .unsupported, .unauthorized].contains(central.state) {
                 clearPeripheralOnQueue(forgetIdentifier: false)
