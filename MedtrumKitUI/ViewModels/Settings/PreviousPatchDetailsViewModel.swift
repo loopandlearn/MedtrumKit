@@ -12,6 +12,7 @@ class PreviousPatchDetailsViewModel: PatchLifetimeFormatting, ObservableObject {
     @Published var patchLifetime: String = ""
     @Published var reservoirLevel: Double? = nil
     @Published var initialReservoirLevel: Double? = nil
+    @Published var historyPatch: UInt64? = nil
 
     let reservoirVolumeFormatter: QuantityFormatter = {
         let formatter = QuantityFormatter(for: .internationalUnit)
@@ -20,7 +21,6 @@ class PreviousPatchDetailsViewModel: PatchLifetimeFormatting, ObservableObject {
         return formatter
     }()
 
-    // LoopUnit has no `.volt` case, so volts are rendered via NumberFormatter + " V".
     let batteryFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
@@ -43,8 +43,11 @@ class PreviousPatchDetailsViewModel: PatchLifetimeFormatting, ObservableObject {
     }()
 
     private let pumpManager: MedtrumPumpManager?
-    init(pumpManager: MedtrumPumpManager?) {
+    private let showHistory: (UInt64) -> Void
+
+    init(pumpManager: MedtrumPumpManager?, showHistory: @escaping (UInt64) -> Void = { _ in }) {
         self.pumpManager = pumpManager
+        self.showHistory = showHistory
         super.init()
 
         guard let pumpManager = pumpManager else {
@@ -57,6 +60,13 @@ class PreviousPatchDetailsViewModel: PatchLifetimeFormatting, ObservableObject {
 
     deinit {
         pumpManager?.removeStatusObserver(self)
+    }
+
+    func toHistory() {
+        guard let historyPatch else {
+            return
+        }
+        showHistory(historyPatch)
     }
 
     func batteryText(for voltage: Double) -> String {
@@ -93,6 +103,14 @@ extension PreviousPatchDetailsViewModel: PumpManagerStatusObserver {
             self.battery = previousPatch.battery
             self.reservoirLevel = previousPatch.reservoirLevel
             self.initialReservoirLevel = previousPatch.initialReservoirLevel
+        }
+
+        let patchId = previousPatch.patchId.toUInt64()
+        processQueue.async {
+            let historyPatch = pumpManager.recordHistoryPatches().contains(patchId) ? patchId : nil
+            DispatchQueue.main.async {
+                self.historyPatch = historyPatch
+            }
         }
     }
 }

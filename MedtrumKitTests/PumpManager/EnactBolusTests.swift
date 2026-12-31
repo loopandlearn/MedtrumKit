@@ -11,7 +11,7 @@ private final class FakeBluetoothManager: BluetoothManager {
         DispatchQueue.main.async { self.pendingConnects.append(completion) }
     }
 
-    override func write(_: any MedtrumBasePacketProtocol) -> MedtrumWriteResult<Any> {
+    override func write(_: any MedtrumBasePacketProtocol, timeout _: TimeInterval?) -> MedtrumWriteResult<Any> {
         writes += 1
         return writeResults.isEmpty ? .success(data: ()) : writeResults.removeFirst()
     }
@@ -26,7 +26,7 @@ final class EnactBolusTests: XCTestCase {
         state.pumpState = .active
         state.patchSessionEnded = false
         bluetooth = FakeBluetoothManager(knownPeripheralIdentifier: nil, restoresState: false)
-        pumpManager = MedtrumPumpManager(state: state, bluetooth: bluetooth)
+        pumpManager = MedtrumPumpManager(state: state, link: bluetooth)
     }
 
     private func waitForConnects(_ count: Int) {
@@ -34,13 +34,13 @@ final class EnactBolusTests: XCTestCase {
         wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: nil)], timeout: 2)
     }
 
-    // tomacs, jbr7rr/MedtrumKit#216: a remote bolus and an SMB in the same second
     func testSecondBolusWhileFirstIsBeingSentIsRejectedAndFirstIsKept() {
         let first = expectation(description: "first bolus")
         pumpManager.enactBolus(doseId: UUID(), units: 2.8, activationType: .manualNoRecommendation) { error in
             XCTAssertNil(error)
             first.fulfill()
         }
+        waitForConnects(1)
 
         let second = expectation(description: "second bolus")
         pumpManager.enactBolus(doseId: UUID(), units: 0.3, activationType: .automatic) { error in
@@ -51,11 +51,10 @@ final class EnactBolusTests: XCTestCase {
             }
             second.fulfill()
         }
-        wait(for: [second], timeout: 1)
+        waitForConnects(2)
 
-        waitForConnects(1)
-        DispatchQueue.global().async { self.bluetooth.pendingConnects[0](nil) }
-        wait(for: [first], timeout: 2)
+        DispatchQueue.global().async { self.bluetooth.pendingConnects.forEach { $0(nil) } }
+        wait(for: [first, second], timeout: 2)
 
         XCTAssertEqual(bluetooth.writes, 1)
         XCTAssertEqual(pumpManager.state.bolusDose?.value, 2.8)

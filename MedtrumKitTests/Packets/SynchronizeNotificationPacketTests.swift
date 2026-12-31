@@ -29,8 +29,6 @@ final class NotificationPacketTests: XCTestCase {
     }
 
     func testTruncatedPayloadKeepsOnlyTheState() throws {
-        // state 98 (reservoir empty), mask announces reservoir + storage + alarm, but the payload
-        // stops halfway through the storage field - see issue #194
         let packet = NotificationPacket()
         packet.totalData = Data([98, 0x20, 0x03, 20, 0, 167, 0])
 
@@ -91,11 +89,10 @@ final class NotificationPacketTests: XCTestCase {
     }
 
     func testOutOfRangeFieldDiscardsEntirePayloadButKeepsState() {
-        // Each packet also contains a valid field, which must be discarded together with the bad one.
         let payloads: [[UInt8]] = [
-            [98, 0x22, 0, 0, 0xE9, 3, 20, 0], // bolus 50.05 U, valid reservoir
-            [98, 0x28, 0, 6, 1, 0, 14, 0, 0, 0, 0, 0, 0x21, 3, 0, 20, 0], // basal 40.05 U/h
-            [98, 0x22, 0, 0, 3, 0, 0x41, 0x1F] // valid bolus, reservoir 400.05 U
+            [98, 0x22, 0, 0, 0xE9, 3, 20, 0],
+            [98, 0x28, 0, 6, 1, 0, 14, 0, 0, 0, 0, 0, 0x21, 3, 0, 20, 0],
+            [98, 0x22, 0, 0, 3, 0, 0x41, 0x1F]
         ]
         for payload in payloads {
             let packet = NotificationPacket()
@@ -135,7 +132,118 @@ final class NotificationPacketTests: XCTestCase {
             XCTAssertNil(rejected.basal)
             XCTAssertNil(rejected.storage)
             XCTAssertNil(rejected.reservoir)
-            XCTAssertFalse(response.validated().invalidPayload) // No known patch yet during setup.
+            XCTAssertFalse(response.validated().invalidPayload)
         }
+    }
+
+    func testBasalFieldOfTypeNoneAsItsTypeByteAlone() {
+        let packet = NotificationPacket()
+        packet.totalData = FakeMedtrumLink.bytes("6228130000006b061201040100000000000000")
+
+        let actual = packet.parseResponse()
+        XCTAssertEqual(actual.state, .reservoirEmpty)
+        XCTAssertFalse(actual.truncated)
+        XCTAssertFalse(actual.invalidPayload)
+        XCTAssertNil(actual.basal)
+        XCTAssertEqual(actual.reservoir, 0)
+        XCTAssertEqual(actual.storage?.sequence, 1643)
+        XCTAssertEqual(actual.storage?.patchId, 274)
+        XCTAssertEqual(actual.activeAlarms, [.PumpLowReservoir, .ReservoirEmpty])
+    }
+
+    func testBasalFieldOfTypeNoneAsItsTypeByteAloneAfterOtherFields() {
+        let suspendedAt = Date.fromMedtrumSeconds(400_000_000)
+        let storage = Data([0x6B, 0x06, 0x12, 0x01])
+        let packets: [(mask: [UInt8], bolus: Data)] = [([0x09, 0x01], Data()), ([0x0B, 0x01], Data([0x80, 0x06, 0x00]))]
+        for (mask, bolus) in packets {
+            let packet = NotificationPacket()
+            packet.totalData = Data([98] + mask) + suspendedAt.toMedtrumSeconds() + bolus + Data([0]) + storage
+
+            let actual = packet.parseResponse()
+            XCTAssertFalse(actual.truncated)
+            XCTAssertNil(actual.basal)
+            XCTAssertEqual(actual.suspendTime, suspendedAt)
+            XCTAssertEqual(actual.storage?.sequence, 1643)
+            XCTAssertEqual(actual.storage?.patchId, 274)
+            if !bolus.isEmpty {
+                XCTAssertEqual(actual.bolus?.completed, true)
+                XCTAssertEqual(actual.bolus?.delivered ?? 0, 0.3, accuracy: 0.001)
+            }
+        }
+    }
+
+    func testBasalFieldOfTypeNoneInFull() {
+        let packet = NotificationPacket()
+        packet.totalData = Data([98, 0x28, 0x00, 0, 1, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 20, 0])
+
+        let actual = packet.parseResponse()
+        XCTAssertFalse(actual.truncated)
+        XCTAssertEqual(actual.basal?.type, BasalType.NONE)
+        XCTAssertEqual(actual.basal?.sequence, 1)
+        XCTAssertEqual(actual.basal?.patchId, 14)
+        XCTAssertEqual(actual.reservoir ?? 0, 1.0, accuracy: 0.001)
+    }
+
+    func testShortPayloadIsStillTruncated() {
+        for hex in [
+            "6228130000006b0612010401000000000000",
+            "6228130600006b061201040100000000000000"
+        ] {
+            let packet = NotificationPacket()
+            packet.totalData = FakeMedtrumLink.bytes(hex)
+
+            let actual = packet.parseResponse()
+            XCTAssertTrue(actual.truncated, hex)
+            XCTAssertNil(actual.storage, hex)
+            XCTAssertNil(actual.reservoir, hex)
+            XCTAssertNil(actual.basal, hex)
+        }
+    }
+
+    func testAlarmBitOfLowReservoirFromDevice() {
+        let packet = NotificationPacket()
+        packet.totalData = FakeMedtrumLink.bytes("2022038013008e018605120104000000")
+
+        let actual = packet.parseResponse()
+        XCTAssertFalse(actual.truncated)
+        XCTAssertEqual(actual.reservoir ?? 0, 19.9, accuracy: 0.001)
+        XCTAssertEqual(actual.storage?.sequence, 1414)
+        XCTAssertEqual(actual.activeAlarms, [.PumpLowReservoir])
+    }
+
+    private func alarms(_ flags: UInt16, file: StaticString = #filePath, line: UInt = #line) -> [AlarmState] {
+        let packet = NotificationPacket()
+        packet.totalData = Data([32, 0x00, 0x02, UInt8(flags & 0xFF), UInt8(flags >> 8), 0, 0])
+        let actual = packet.parseResponse()
+        XCTAssertFalse(actual.truncated, file: file, line: line)
+        return actual.activeAlarms
+    }
+
+    func testAlarmBit0IsNone() {
+        XCTAssertEqual(alarms(0x0001), [])
+        XCTAssertEqual(alarms(0x0000), [])
+    }
+
+    func testAlarmBit1IsLowBattery() {
+        XCTAssertEqual(alarms(0x0002), [.PumpLowBattery])
+    }
+
+    func testAlarmBit2IsLowReservoir() {
+        XCTAssertEqual(alarms(0x0004), [.PumpLowReservoir])
+    }
+
+    func testAlarmBit3IsExpiresSoon() {
+        XCTAssertEqual(alarms(0x0008), [.PumpExpiresSoon])
+    }
+
+    func testAlarmBit8IsReservoirEmpty() {
+        XCTAssertEqual(alarms(0x0100), [.ReservoirEmpty])
+    }
+
+    func testAlarmBitsCombined() {
+        XCTAssertEqual(alarms(0x000F), [.PumpLowBattery, .PumpLowReservoir, .PumpExpiresSoon])
+        XCTAssertEqual(alarms(0x010A), [.PumpLowBattery, .PumpExpiresSoon, .ReservoirEmpty])
+        XCTAssertEqual(alarms(0xFEF1), [])
+        XCTAssertEqual(alarms(0xFFF1), [.ReservoirEmpty])
     }
 }

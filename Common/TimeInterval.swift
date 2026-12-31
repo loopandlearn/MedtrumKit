@@ -1,6 +1,10 @@
 import Foundation
 
 extension TimeInterval {
+    static var continuousUptime: TimeInterval {
+        Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000
+    }
+
     static func days(_ days: Double) -> TimeInterval {
         self.init(days: days)
     }

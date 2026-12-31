@@ -14,9 +14,18 @@ private final class RecordingBluetoothManager: BluetoothManager {
         completion(nil)
     }
 
-    override func write(_ packet: any MedtrumBasePacketProtocol) -> MedtrumWriteResult<Any> {
+    override func write(_ packet: any MedtrumBasePacketProtocol, timeout _: TimeInterval?) -> MedtrumWriteResult<Any> {
         lock.withLock { recorded.append(packet) }
-        return .success(data: ())
+        guard let tempBasal = packet as? SetTempBasalPacket else {
+            return .success(data: ())
+        }
+        return .success(data: SetTempBasalResponse(
+            basalType: .ABSOLUTE_TEMP,
+            basalValue: tempBasal.rate,
+            basalSequence: 1,
+            basalPatchId: 1,
+            basalStartTime: Date.now
+        ))
     }
 }
 
@@ -30,7 +39,7 @@ final class EnactDoseFloorTests: XCTestCase {
         state.patchSessionEnded = false
         state.basalState = .active
         bluetooth = RecordingBluetoothManager(knownPeripheralIdentifier: nil, restoresState: false)
-        pumpManager = MedtrumPumpManager(state: state, bluetooth: bluetooth)
+        pumpManager = MedtrumPumpManager(state: state, link: bluetooth)
     }
 
     private func step(_ data: Data, at index: Int) -> Int {

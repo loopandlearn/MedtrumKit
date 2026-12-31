@@ -60,6 +60,8 @@ class PatchPrimingViewModel: ObservableObject {
 
     @Published var reservoirLevel: Double?
 
+    private var sawPatchBeingSetUp = false
+
     let reservoirVolumeFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.roundingMode = .floor
@@ -121,6 +123,7 @@ class PatchPrimingViewModel: ObservableObject {
         }
 
         is300u = pumpManager.state.pumpName.contains("300U")
+        sawPatchBeingSetUp = pumpManager.state.pumpState.isAwaitingActivation
         pumpManager.addStatusObserver(self, queue: processQueue)
     }
 
@@ -192,8 +195,6 @@ class PatchPrimingViewModel: ObservableObject {
                     }
                     return
                 }
-
-                // Command send succesfully, now we have to wait till primeProgress has reached PatchState.primed or PatchState.active
             }
         #endif
     }
@@ -211,12 +212,39 @@ class PatchPrimingViewModel: ObservableObject {
             patchState = newPatchState
             primingError = ""
         }
+        if newPatchState.isAwaitingActivation {
+            sawPatchBeingSetUp = true
+        }
+    }
+
+    func statusDidUpdate() {
+        guard let pumpManager = self.pumpManager else {
+            return
+        }
+
+        updateState()
+        primeProgress = min(Double(pumpManager.state.primeProgress) / 255, 1)
+
+        let pumpState = pumpManager.state.pumpState
+
+        if pumpState.hasCompletedPriming {
+            pumpManager.removeStatusObserver(self)
+            nextStep()
+        } else if pumpState.isRunning {
+            pumpManager.removeStatusObserver(self)
+            done()
+        } else if pumpState.isTerminated, isConnected || sawPatchBeingSetUp {
+            isPriming = false
+            primingError = MedtrumPrimePatchError
+                .patchNotPrimeable(state: pumpState)
+                .description
+        }
     }
 }
 
 extension PatchPrimingViewModel: PumpManagerStatusObserver {
     func pumpManager(
-        _ pumpManager: any LoopKit.PumpManager,
+        _: any LoopKit.PumpManager,
         didUpdate _: LoopKit.PumpManagerStatus,
         oldStatus _: LoopKit.PumpManagerStatus
     ) {
@@ -225,29 +253,8 @@ extension PatchPrimingViewModel: PumpManagerStatusObserver {
                 self.isPriming = false
             }
         #else
-            guard let pumpManager = self.pumpManager else {
-                return
-            }
-
             DispatchQueue.main.async {
-                self.updateState()
-                self.primeProgress = Double(pumpManager.state.primeProgress) / 240
-
-                let pumpState = pumpManager.state.pumpState
-
-                if pumpState.hasCompletedPriming {
-                    pumpManager.removeStatusObserver(self)
-                    self.nextStep()
-                } else if pumpState.isRunning {
-                    // Patch already activated, ready to jump to settings
-                    pumpManager.removeStatusObserver(self)
-                    self.done()
-                } else if pumpState.isTerminated {
-                    self.isPriming = false
-                    self.primingError = MedtrumPrimePatchError
-                        .patchNotPrimeable(state: pumpState)
-                        .description
-                }
+                self.statusDidUpdate()
             }
         #endif
     }

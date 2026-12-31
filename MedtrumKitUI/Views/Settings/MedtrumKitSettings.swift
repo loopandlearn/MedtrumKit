@@ -53,6 +53,68 @@ struct MedtrumKitSettings: View {
         )
     }
 
+    var stopTempBasalSheet: ActionSheet {
+        ActionSheet(
+            title: Text("Stop Temp Basal", comment: "Title for stop temp basal action"),
+            message: Text(
+                "The patch will go back to your scheduled basal rate.",
+                comment: "Message for stop temp basal action"
+            ),
+            buttons: [
+                .destructive(Text("Stop Temp Basal", comment: "Stop temp basal")) {
+                    self.viewModel.stopTempBasal()
+                },
+                .cancel(Text("Cancel", comment: "button cancel"))
+            ]
+        )
+    }
+
+    private var uncertainDeliveries: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Uncertain delivery", comment: "title for the uncertain delivery notice")
+                .font(Font.subheadline.weight(.bold))
+
+            ForEach(viewModel.uncertainDeliveries) { notice in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(notice.title)
+                        .font(Font.footnote.weight(.semibold))
+                    Text(notice.cause)
+                        .font(.footnote)
+                    Text(notice.status)
+                        .font(.footnote)
+                        .foregroundColor(notice.isUncertain ? .orange : .secondary)
+                    if let advice = notice.advice {
+                        Text(advice)
+                            .font(.footnote)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack {
+                Button {
+                    viewModel.toPumpRecords()
+                } label: {
+                    Text("Patch Records")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                if viewModel.uncertainDeliveries.contains(where: \.isSettled) {
+                    Button {
+                        viewModel.clearSettledUncertainDeliveries()
+                    } label: {
+                        Text("Clear settled", comment: "button clearing the settled uncertain deliveries")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+            .padding(.top, 4)
+        }
+        .padding(.vertical, 8)
+    }
+
     var body: some View {
         List {
             Section {
@@ -150,6 +212,10 @@ struct MedtrumKitSettings: View {
                         .disabled(viewModel.isClearingAlert)
                     }.padding(.vertical, 8)
                 }
+
+                if !viewModel.uncertainDeliveries.isEmpty {
+                    uncertainDeliveries
+                }
             }
 
             Section {
@@ -179,22 +245,23 @@ struct MedtrumKitSettings: View {
                         }
                     }
 
-                    if viewModel.basalType == .tempBasal {
-                        Button(action: {
-                            viewModel.stopTempBasal()
-                        }) {
-                            HStack {
-                                Text("Stop Temp Basal", comment: "Stop temp basal")
-                                Spacer()
-                                if viewModel.isUpdatingTempBasal {
-                                    ActivityIndicator()
-                                }
+                    Button(action: {
+                        viewModel.showingStopTempBasalConfirmation = true
+                    }) {
+                        HStack {
+                            Text("Stop Temp Basal", comment: "Stop temp basal")
+                            Spacer()
+                            if viewModel.isUpdatingTempBasal {
+                                ActivityIndicator()
                             }
                         }
-                        .disabled(
-                            viewModel.isUpdatingPumpState || viewModel.isUpdatingTempBasal || viewModel
-                                .isUpdatingSuspend || viewModel.isClearingAlert
-                        )
+                    }
+                    .disabled(
+                        viewModel.basalType != .tempBasal || viewModel.isUpdatingPumpState || viewModel
+                            .isUpdatingTempBasal || viewModel.isUpdatingSuspend || viewModel.isClearingAlert
+                    )
+                    .actionSheet(isPresented: $viewModel.showingStopTempBasalConfirmation) {
+                        stopTempBasalSheet
                     }
 
                     Button(action: { viewModel.syncData() }) {
@@ -223,7 +290,7 @@ struct MedtrumKitSettings: View {
                         }
                     }
 
-                    if viewModel.patchState.isAwaitingActivation {
+                    if viewModel.showsActivatePatch {
                         Button(action: { viewModel.toPumpActivation() }) {
                             HStack {
                                 Text("Activate Patch", comment: "label for activate patch")
@@ -293,7 +360,7 @@ struct MedtrumKitSettings: View {
                         }
                     }
                 } else {
-                    Button(action: { viewModel.activatePatchAction() }) {
+                    Button(action: { viewModel.activatePatchPressed() }) {
                         HStack {
                             Text("Activate Patch", comment: "activate patch")
                             Spacer()
@@ -429,6 +496,19 @@ struct MedtrumKitSettings: View {
                     }
                 }
 
+                HStack {
+                    Text("Patch Records")
+                        .foregroundColor(Color.primary)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: UIFont.systemFontSize, weight: .medium))
+                        .opacity(0.3)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    viewModel.toPumpRecords()
+                }
+
             } header: {
                 Text("Information", comment: "The title for patch/pump information")
             }
@@ -475,9 +555,6 @@ struct MedtrumKitSettings: View {
             }
 
             Section {
-                Toggle(isOn: $viewModel.useSilentTones) {
-                    Text("Enable Silent tones", comment: "silent tones label")
-                }
                 Button(action: { self.isSharePresented = true }) {
                     Text("Share Medtrum patch logs", comment: "Share logs")
                 }

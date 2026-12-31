@@ -53,17 +53,31 @@ public class MedtrumPumpState: RawRepresentable {
         isOnboarded = rawValue["isOnboarded"] as? Bool ?? false
         lastSync = rawValue["lastSync"] as? Date ?? Date.distantPast
         pumpSN = rawValue["pumpSN"] as? Data ?? Data()
-        useSilentTones = rawValue["useSilentTones"] as? Bool ?? false
         lowReservoirWarning = rawValue["lowReservoirWarning"] as? Double
         sessionToken = rawValue["sessionToken"] as? Data ?? Data()
         backupSessionToken = rawValue["backupSessionToken"] as? Data ?? Data()
         patchId = rawValue["patchId"] as? Data ?? Data()
         peripheralIdentifier = (rawValue["peripheralIdentifier"] as? String).flatMap { UUID(uuidString: $0) }
+        currentSequenceNumber = rawValue["currentSequenceNumber"] as? Int ?? 0
+        syncedSequenceNumber = rawValue["syncedSequenceNumber"] as? Int ?? 0
+        sequenceConfirmedAt = rawValue["sequenceConfirmedAt"] as? Date
+        skippedRecordSequences = rawValue["skippedRecordSequences"] as? [Int] ?? []
+        answeredBolusRecords = rawValue["answeredBolusRecords"] as? [Int] ??
+            (rawValue["answeredBolusRecords"] as? [[String: Any]] ?? []).compactMap { $0["sequence"] as? Int }
+        sessionStartSequence = rawValue["sessionStartSequence"] as? Int
+        unmatchedBolusRecords = rawValue["unmatchedBolusRecords"] as? [Int] ?? []
+        bolusesFinalWithoutRecord = (rawValue["bolusesFinalWithoutRecord"] as? [BolusFinalWithoutRecord.RawValue] ?? [])
+            .compactMap(BolusFinalWithoutRecord.init(rawValue:))
+        possibleBolusRecords = (rawValue["possibleBolusRecords"] as? [PossibleBolusRecord.RawValue] ?? [])
+            .compactMap(PossibleBolusRecord.init(rawValue:))
+        releasedBolusBacklogRecord = (rawValue["releasedBolusBacklogRecord"] as? PossibleBolusRecord.RawValue)
+            .flatMap(PossibleBolusRecord.init(rawValue:))
         patchActivatedAt = rawValue["patchActivatedAt"] as? Date ?? nil
         deviceType = rawValue["deviceType"] as? UInt8 ?? 0
         swVersion = rawValue["swVersion"] as? String ?? "0.0.0"
         pumpTime = rawValue["pumpTime"] as? Date ?? Date()
         pumpTimeSyncedAt = rawValue["pumpTimeSyncedAt"] as? Date ?? Date()
+        patchUTCOffset = rawValue["patchUTCOffset"] as? TimeInterval
         maxHourlyInsulin = rawValue["maxHourlyInsulin"] as? Double ?? 20
         maxDailyInsulin = rawValue["maxDailyInsulin"] as? Double ?? 100
         initialReservoir = rawValue["initialReservoir"] as? Double
@@ -94,9 +108,10 @@ public class MedtrumPumpState: RawRepresentable {
         } else {
             pumpState = .none
         }
+        lastShownNotDeliveringAt = rawValue["lastShownNotDeliveringAt"] as? Date
 
-        // Not kept by earlier versions: then only a patch being set up has no session
         patchSessionEnded = rawValue["patchSessionEnded"] as? Bool ?? pumpState.isSetup
+        activationSentAt = rawValue["activationSentAt"] as? Date
 
         if let rawBasalSchedule = rawValue["basalSchedule"] as? BasalSchedule.RawValue {
             basalSchedule = BasalSchedule(rawValue: rawBasalSchedule) ??
@@ -117,38 +132,111 @@ public class MedtrumPumpState: RawRepresentable {
             alarmSetting = .BeepOnly
         }
 
+        pendingBolus = (rawValue["pendingBolus"] as? PendingBolus.RawValue).flatMap(PendingBolus.init(rawValue:))
+        pendingTempBasal = (rawValue["pendingTempBasal"] as? PendingTempBasal.RawValue).flatMap(PendingTempBasal.init(rawValue:))
+        let readAt = Date.now
+        heldBasalDoses = (rawValue["heldBasalDoses"] as? [UnfinalizedDose.RawValue] ?? []).compactMap {
+            HeldBasalDose(rawValue: $0, readAt: readAt)
+        }
+
         if let rawDoseEntry = rawValue["bolusDose"] as? UnfinalizedDose.RawValue {
             bolusDose = UnfinalizedDose(rawValue: rawDoseEntry)
         } else {
             bolusDose = nil
         }
 
-        if let rawDoseEntry = rawValue["basalDose"] as? UnfinalizedDose.RawValue {
-            basalDose = UnfinalizedDose(rawValue: rawDoseEntry) ?? UnfinalizedDose
-                .defaultBasalDose(basalSchedule: basalSchedule, insulineType: insulinType)
+        loopWatermark = rawValue["loopWatermark"] as? Date
+        if let rawDoseEntry = rawValue["basalDose"] as? UnfinalizedDose.RawValue, let decoded = UnfinalizedDose(rawValue: rawDoseEntry) {
+            basalDose = decoded
+            basalDoseIsPlaceholder = rawValue["basalDoseIsPlaceholder"] as? Bool ?? false
         } else {
             basalDose = UnfinalizedDose.defaultBasalDose(basalSchedule: basalSchedule, insulineType: insulinType)
+            basalDoseIsPlaceholder = true
         }
+
+        unconfirmedTempBasal = (rawValue["unconfirmedTempBasal"] as? UnfinalizedDose.RawValue).flatMap(UnfinalizedDose.init(rawValue:))
+        var awaitingRecord = Self.deduplicated(
+            (rawValue["awaitingRecord"] as? [UnfinalizedDose.RawValue] ?? []).compactMap(UnfinalizedDose.init(rawValue:))
+        )
+
+        func isWaiting(_ dose: UnfinalizedDose) -> Bool {
+            if awaitingRecord.contains(where: { $0.isSameDose(as: dose) }) {
+                return true
+            }
+            guard dose.isFinished else {
+                return false
+            }
+            awaitingRecord.append(dose)
+            return true
+        }
+        if let running = bolusDose, isWaiting(running) {
+            bolusDose = nil
+        }
+        if isWaiting(basalDose) {
+            basalDose = UnfinalizedDose.defaultBasalDose(basalSchedule: basalSchedule, insulineType: insulinType)
+            basalDoseIsPlaceholder = true
+        }
+
+        awaitingRecordStorage = Locked(awaitingRecord)
+        uncertainDeliveriesStorage = Locked(
+            (rawValue["uncertainDeliveries"] as? [UncertainDelivery.RawValue] ?? []).compactMap(UncertainDelivery.init(rawValue:))
+        )
+        settleOrphanedUncertainDeliveries(at: Date.now)
+    }
+
+    static func deduplicated(_ doses: [UnfinalizedDose]) -> [UnfinalizedDose] {
+        var kept: [UnfinalizedDose] = []
+
+        for dose in doses {
+            guard let index = kept.firstIndex(where: { $0.isSameDose(as: dose) }) else {
+                kept.append(dose)
+                continue
+            }
+
+            if dose.isFinalized, !kept[index].isFinalized {
+                kept[index] = dose
+            }
+        }
+
+        return kept
     }
 
     public init(_ basal: BasalRateSchedule?) {
         isOnboarded = false
         lastSync = Date.distantPast
         pumpSN = Data()
-        useSilentTones = false
         lowReservoirWarning = nil
+        pendingBolus = nil
+        pendingTempBasal = nil
+        heldBasalDoses = []
         bolusDose = nil
+        unconfirmedTempBasal = nil
+        awaitingRecordStorage = Locked([])
+        uncertainDeliveriesStorage = Locked([])
         sessionToken = Data()
         backupSessionToken = Data()
         patchId = Data()
         peripheralIdentifier = nil
+        currentSequenceNumber = 0
+        syncedSequenceNumber = 0
+        sequenceConfirmedAt = nil
+        skippedRecordSequences = []
+        answeredBolusRecords = []
+        sessionStartSequence = 0
+        unmatchedBolusRecords = []
+        bolusesFinalWithoutRecord = []
+        possibleBolusRecords = []
+        releasedBolusBacklogRecord = nil
         patchActivatedAt = nil
         deviceType = 0
         swVersion = "0.0.0"
         pumpTime = Date()
         pumpTimeSyncedAt = Date()
+        patchUTCOffset = nil
         pumpState = .none
+        lastShownNotDeliveringAt = nil
         patchSessionEnded = true
+        activationSentAt = nil
 
         maxHourlyInsulin = 20
         maxDailyInsulin = 100
@@ -167,6 +255,7 @@ public class MedtrumPumpState: RawRepresentable {
         }
 
         basalDose = UnfinalizedDose.defaultBasalDose(basalSchedule: basalSchedule, insulineType: insulinType)
+        basalDoseIsPlaceholder = true
     }
 
     public var rawValue: RawValue {
@@ -181,6 +270,26 @@ public class MedtrumPumpState: RawRepresentable {
         value["backupSessionToken"] = backupSessionToken
         value["patchId"] = patchId
         value["peripheralIdentifier"] = peripheralIdentifier?.uuidString
+        value["currentSequenceNumber"] = currentSequenceNumber
+        value["syncedSequenceNumber"] = syncedSequenceNumber
+        value["sequenceConfirmedAt"] = sequenceConfirmedAt
+        if !skippedRecordSequences.isEmpty {
+            value["skippedRecordSequences"] = skippedRecordSequences
+        }
+        if !answeredBolusRecords.isEmpty {
+            value["answeredBolusRecords"] = answeredBolusRecords
+        }
+        value["sessionStartSequence"] = sessionStartSequence
+        if !unmatchedBolusRecords.isEmpty {
+            value["unmatchedBolusRecords"] = unmatchedBolusRecords
+        }
+        if !bolusesFinalWithoutRecord.isEmpty {
+            value["bolusesFinalWithoutRecord"] = bolusesFinalWithoutRecord.map(\.rawValue)
+        }
+        if !possibleBolusRecords.isEmpty {
+            value["possibleBolusRecords"] = possibleBolusRecords.map(\.rawValue)
+        }
+        value["releasedBolusBacklogRecord"] = releasedBolusBacklogRecord?.rawValue
         value["patchActivatedAt"] = patchActivatedAt
         value["patchGracePeriodFrom"] = patchGracePeriodFrom
         value["patchExpiresAt"] = patchExpiresAt
@@ -188,21 +297,35 @@ public class MedtrumPumpState: RawRepresentable {
         value["swVersion"] = swVersion
         value["pumpTime"] = pumpTime
         value["pumpTimeSyncedAt"] = pumpTimeSyncedAt
+        value["patchUTCOffset"] = patchUTCOffset
         value["pumpState"] = pumpState.rawValue
+        value["lastShownNotDeliveringAt"] = lastShownNotDeliveringAt
         value["patchSessionEnded"] = patchSessionEnded
+        value["activationSentAt"] = activationSentAt
         value["maxHourlyInsulin"] = maxHourlyInsulin
         value["maxDailyInsulin"] = maxDailyInsulin
         value["basalSchedule"] = basalSchedule.rawValue
         value["initialReservoir"] = initialReservoir
+        value["pendingBolus"] = pendingBolus?.rawValue
+        value["pendingTempBasal"] = pendingTempBasal?.rawValue
         value["bolusDose"] = bolusDose?.rawValue
         value["basalDose"] = basalDose.rawValue
+        value["loopWatermark"] = loopWatermark
+        if basalDoseIsPlaceholder {
+            value["basalDoseIsPlaceholder"] = true
+        }
+        if !heldBasalDoses.isEmpty {
+            value["heldBasalDoses"] = heldBasalDoses.map(\.rawValue)
+        }
+        value["unconfirmedTempBasal"] = unconfirmedTempBasal?.rawValue
+        value["awaitingRecord"] = awaitingRecord.map(\.rawValue)
+        value["uncertainDeliveries"] = uncertainDeliveries.map(\.rawValue)
         value["reservoir"] = reservoir
         value["battery"] = battery
         value["basalState"] = basalState.rawValue
         value["alarmSetting"] = alarmSetting.rawValue
         value["expiryMode"] = expiryMode.rawValue
         value["notificationAfterActivation"] = notificationAfterActivation
-        value["useSilentTones"] = useSilentTones
 
         if let previousPatch = previousPatch {
             do {
@@ -222,25 +345,47 @@ public class MedtrumPumpState: RawRepresentable {
                 return
             }
 
-            // prevent ensureConnected from reconnecting straight back to the previous base
             peripheralIdentifier = nil
         }
     }
 
     public var lowReservoirWarning: Double?
-    public var useSilentTones: Bool
 
-    // Patch specific data
     public var sessionToken: Data
     public var backupSessionToken: Data
     public var patchId: Data
 
-    /// The CoreBluetooth identifier of the pump base we are paired with - the base carries the
-    /// radio, so this survives a patch change. iOS keeps it stable, which lets us get a
-    /// `CBPeripheral` back with `retrievePeripherals(withIdentifiers:)` instead of scanning. That
-    /// matters because scanning finds nothing while the app is in the background, whereas
-    /// reconnecting to a known peripheral is honoured there.
     public var peripheralIdentifier: UUID?
+
+    public var currentSequenceNumber: Int
+    public var syncedSequenceNumber: Int
+    public var sequenceConfirmedAt: Date?
+    public var sequenceConfirmedInThisRun: (at: Date, uptime: TimeInterval)?
+    public var skippedRecordSequences: [Int]
+    public var answeredBolusRecords: [Int]
+    public var sessionStartSequence: Int?
+    public var unmatchedBolusRecords: [Int]
+    public var bolusesFinalWithoutRecord: [BolusFinalWithoutRecord]
+    public var possibleBolusRecords: [PossibleBolusRecord]
+    public var releasedBolusBacklogRecord: PossibleBolusRecord?
+
+    var recordNumbersPatchId: Int? {
+        patchId.isEmpty ? nil : Int(patchId.toUInt64() & 0xFFFF)
+    }
+
+    func resetRecordSequence() {
+        currentSequenceNumber = 0
+        syncedSequenceNumber = 0
+        sequenceConfirmedAt = nil
+        sequenceConfirmedInThisRun = nil
+        skippedRecordSequences = []
+        answeredBolusRecords = []
+        sessionStartSequence = 0
+        unmatchedBolusRecords = []
+        bolusesFinalWithoutRecord = []
+        possibleBolusRecords = []
+        releasedBolusBacklogRecord = nil
+    }
 
     public var patchActivatedAt: Date?
     public var patchGracePeriodFrom: Date? {
@@ -267,43 +412,188 @@ public class MedtrumPumpState: RawRepresentable {
     public var pumpTime: Date
     public var pumpTimeSyncedAt: Date
 
+    var patchClockSkew: TimeInterval {
+        pumpTime.timeIntervalSince(pumpTimeSyncedAt)
+    }
+
+    public var patchUTCOffset: TimeInterval?
+
     public var pumpState: PatchState
-    /// No patch session is running: the last one ended, or none started yet
+    public var lastShownNotDeliveringAt: Date?
     public var patchSessionEnded: Bool
+    public var activationSentAt: Date?
     public var initialReservoir: Double?
     public var reservoir: Double
     public var battery: Double
 
-    // Patch settings
     public var maxHourlyInsulin: Double
     public var maxDailyInsulin: Double
     public var alarmSetting: AlarmSettings
     public var expiryMode: ExpiryMode
     public var notificationAfterActivation: TimeInterval
 
-    /// Resetting "cancelingBolusSince" to nil depends on `ensureConnected` calling the callback.
-    /// `ensureConnected` orphans its completion in a few places.
-    /// So instead of a boolean, we use a date, which "auto-expires" after this timeout.
-    /// This timeout is longer than the 30s write timeout plus a reconnect.
-    private static let cancelBolusTimeout: TimeInterval = .minutes(2)
+    struct BolusCancel {
+        let id = UUID()
+        let since: Date
+        let dose: UnfinalizedDose?
+        let pendingSentAt: Date?
+    }
 
-    // **** THESE VALUES SHOULD NOT BE PERSISTED ****
+    private let bolusCancels = Locked<[BolusCancel]>([])
+
+    /// A cancel's longest run: a connect - joining one past didConnect, its session watchdog 150 s
+    /// (`BluetoothManager`), the steps before it 15 s each - the wait for the command lock (`commandActivityTimeout`,
+    /// 3 min) and the write (`PeripheralManager.writeTimeout`, 30 s): some 6 min, rounded up. Only a backstop for one
+    /// orphaned: its bolus over, a cancel shows `.canceling` no longer anyway, and one of none known never does.
+    static let cancelBolusBackstop: TimeInterval = .minutes(7)
+
+    weak var doseLock: NSRecursiveLock?
+
     public var primeProgress: UInt8 = 0
     public var isConnected: Bool = false
-    // if it was persisted, and we happen to restore a date - there will be nothing left to reset it to `nil`
-    public var cancelingBolusSince: Date?
-    // last state CoreBluetooth reported
+    public var cancelingBolusSince: Date? {
+        let cancels = bolusCancels.value
+        guard !cancels.isEmpty else {
+            return nil
+        }
+        let now = Date.now
+        let since = { cancels.filter { self.isShowing($0, at: now) }.map(\.since).min() }
+        return doseLock.map { $0.withLock(since) } ?? since()
+    }
     public var bluetoothState: CBManagerState = .unknown
-    // **** END ****
+    var lastSegmentStart: Date?
 
     public var bolusDose: UnfinalizedDose?
 
-    private var isCancelingBolus: Bool {
-        guard let since = cancelingBolusSince else {
-            return false
+    public var pendingBolus: PendingBolus?
+
+    public var pendingTempBasal: PendingTempBasal?
+
+    public var heldBasalDoses: [HeldBasalDose]
+
+    public var unconfirmedTempBasal: UnfinalizedDose?
+
+    public var awaitingRecord: [UnfinalizedDose] {
+        awaitingRecordStorage.value
+    }
+
+    func mutateAwaitingRecord(_ changes: (inout [UnfinalizedDose]) -> Void) {
+        awaitingRecordStorage.mutate(changes)
+    }
+
+    private let awaitingRecordStorage: Locked<[UnfinalizedDose]>
+
+    public var uncertainDeliveries: [UncertainDelivery] {
+        UncertainDelivery.kept(uncertainDeliveriesStorage.value, at: wallClock())
+    }
+
+    func mutateUncertainDeliveries(_ changes: (inout [UncertainDelivery]) -> Void) {
+        uncertainDeliveriesStorage.mutate(changes)
+    }
+
+    private let uncertainDeliveriesStorage: Locked<[UncertainDelivery]>
+
+    private var trackedDoses: [UnfinalizedDose] {
+        [bolusDose, basalDose, unconfirmedTempBasal].compactMap { $0 } + awaitingRecord
+    }
+
+    func settleOrphanedUncertainDeliveries(at now: Date) {
+        let doses = trackedDoses.map { (key: UncertainDelivery.DoseKey($0), final: $0.snapshot) }
+        mutateUncertainDeliveries { deliveries in
+            for index in deliveries.indices where !deliveries[index].isSettled {
+                let dose = doses.first { deliveries[index].isOf($0.key) }
+                if let dose, !dose.final.isFinalized {
+                    continue
+                }
+                deliveries[index].outcome = dose == nil ? .untracked : .final
+                deliveries[index].delivered = dose?.final.finalDeliveredUnits
+                deliveries[index].settledAt = now
+            }
+        }
+    }
+
+    public func phase(of delivery: UncertainDelivery) -> UncertainDelivery.Phase {
+        if let outcome = delivery.outcome {
+            return .settled(outcome)
         }
 
-        return Date.now.timeIntervalSince(since) < MedtrumPumpState.cancelBolusTimeout
+        switch delivery.kind {
+        case .bolus:
+            guard let dose = trackedDoses.first(where: delivery.isOf) else {
+                return .countedInFull
+            }
+            let ended = dose.snapshot
+            guard ended.isFinished, !dose.countsInFull(ended) else {
+                return .countedInFull
+            }
+            return .countedAs(ended.deliveredUnits)
+        case .tempBasal:
+            return unconfirmedTempBasal.map(delivery.isOf) == true ? .notReported : .awaitingRecord
+        case .tempBasalCancel:
+            let running = basalDose.snapshot
+            guard delivery.isOf(basalDose), !running.isFinished else {
+                return .awaitingRecord
+            }
+            return running.stopUnansweredAt != nil ? .countedRunning : .stillRunning
+        }
+    }
+
+    var stoppedWithNoSession: Bool {
+        patchSessionEnded && pumpState.isTerminated
+    }
+
+    public var isActivatedWithNoSession: Bool {
+        patchSessionEnded && pumpState.isRunning
+    }
+
+    public var deliveryIsUncertain: Bool {
+        if let bolus = bolusDose?.snapshot, bolus.confirmation == .uncertain, !bolus.isFinished {
+            return true
+        }
+
+        if unconfirmedTempBasal != nil {
+            return true
+        }
+
+        let basal = basalDose
+        let running = basal.snapshot
+        return basal.type == .tempBasal && running.stopUnansweredAt != nil && !running.isFinished &&
+            Date.now < basal.estimatedEndDate
+    }
+
+    private var isCancelingBolus: Bool {
+        cancelingBolusSince != nil
+    }
+
+    func beginBolusCancel(at date: Date = Date.now) -> BolusCancel {
+        let cancel: BolusCancel
+        if let running = bolusDose, !running.isFinished {
+            cancel = BolusCancel(since: date, dose: running, pendingSentAt: nil)
+        } else {
+            cancel = BolusCancel(since: date, dose: nil, pendingSentAt: pendingBolus?.sentAt)
+        }
+        bolusCancels.mutate { $0.append(cancel) }
+        return cancel
+    }
+
+    func endBolusCancel(_ cancel: BolusCancel) {
+        bolusCancels.mutate { $0.removeAll { $0.id == cancel.id } }
+    }
+
+    func isOfTheRunningBolus(_ cancel: BolusCancel) -> Bool {
+        let running = bolusDose.flatMap { $0.isFinished ? nil : $0 }
+        if let dose = cancel.dose {
+            return running === dose
+        }
+        if let sentAt = cancel.pendingSentAt {
+            return running?.sentAt == sentAt || (running == nil && pendingBolus?.sentAt == sentAt)
+        }
+        return running == nil && pendingBolus == nil
+    }
+
+    private func isShowing(_ cancel: BolusCancel, at now: Date) -> Bool {
+        (cancel.dose != nil || cancel.pendingSentAt != nil) &&
+            now.timeIntervalSince(cancel.since) < Self.cancelBolusBackstop && isOfTheRunningBolus(cancel)
     }
 
     public var bolusState: BolusState {
@@ -314,10 +604,21 @@ public class MedtrumPumpState: RawRepresentable {
         return bolusDose == nil ? .noBolus : .inProgress
     }
 
-    // basalState is the basalState from the patch itself
-    // Preventing acting on an out-dated basalDose
     public var basalState: BasalState
-    public var basalDose: UnfinalizedDose
+    public var basalDose: UnfinalizedDose {
+        didSet {
+            basalDoseSince = monotonicClock()
+            basalDoseIsPlaceholder = false
+        }
+    }
+
+    public internal(set) var basalDoseIsPlaceholder = false
+
+    public internal(set) var loopWatermark: Date?
+
+    var basalDoseSince: TimeInterval?
+    var monotonicClock: () -> TimeInterval = { .continuousUptime }
+    var wallClock: () -> Date = { Date.now }
     public var basalSchedule: BasalSchedule
 
     public var basalDeliveryState: PumpManagerStatus.BasalDeliveryState {
@@ -333,7 +634,12 @@ public class MedtrumPumpState: RawRepresentable {
         case .suspend:
             return .suspended(basalDose.startDate)
         case .tempBasal:
-            return .tempBasal(basalDose.toDoseEntry(isMutable: true))
+            let dose = basalDose
+            let tempBasal = dose.snapshot
+            guard !tempBasal.isFinished else {
+                return .active(dose.tempBasalEnd(of: tempBasal))
+            }
+            return .tempBasal(dose.doseEntry(of: tempBasal, isMutable: true))
         }
     }
 
@@ -389,7 +695,6 @@ public class MedtrumPumpState: RawRepresentable {
     }
 
     func shouldShowTimeWarning() -> Bool {
-        // Allow a 15 sec diff in time
         abs(pumpTimeSyncedAt.timeIntervalSince1970 - pumpTime.timeIntervalSince1970) > 15
     }
 
@@ -399,6 +704,8 @@ public class MedtrumPumpState: RawRepresentable {
             "* isOnboarded: \(isOnboarded)",
             "* lastSync: \(lastSync)",
             "* pumpState: \(pumpState.rawValue)",
+            "* patchSessionEnded: \(patchSessionEnded)",
+            "* activationSentAt: \(activationSentAt.map { "\($0)" } ?? "-")",
             "* pumpSN: \(pumpSN.hexEncodedString())",
             "* pumpName: \(pumpName)",
             "* model: \(model)",
@@ -412,7 +719,13 @@ public class MedtrumPumpState: RawRepresentable {
             "* reservoirLevel: \(reservoir)",
             "* lowReservoirWarning: \(String(describing: lowReservoirWarning))",
             "* bolusState: \(bolusState.rawValue)",
-            "* bluetoothState: \(bluetoothState.rawValue)"
+            "* bluetoothState: \(bluetoothState.rawValue)",
+            "* patchId: \(patchId.hexEncodedString())",
+            "* recordSequence: \(syncedSequenceNumber)/\(currentSequenceNumber) (synced/pump)",
+            "* awaitingRecord: \(awaitingRecord.map { "\($0.type.rawValue)@\($0.startDate)\($0.isFinalized ? " (final)" : "")" }.joined(separator: ", "))",
+            "* unconfirmedTempBasal: \(unconfirmedTempBasal.map { "\($0.value) U/h sent \($0.sentAt.map { "\($0)" } ?? "-")" } ?? "-")",
+            "* pendingTempBasal: \(pendingTempBasal.map { "\($0.unitsPerHour) U/h sent \($0.sentAt)" } ?? "-")",
+            "* heldBasalDoses: \(heldBasalDoses.map { "\($0.dose.type.rawValue)@\($0.dose.startDate)" }.joined(separator: ", "))"
         ].joined(separator: "\n")
     }
 }
